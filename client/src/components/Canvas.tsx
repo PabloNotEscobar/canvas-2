@@ -70,6 +70,9 @@ const Canvas = observer(() => {
                     case "draw":
                         drawHandler(msg)
                         break
+                    case "resize":
+                        canvasState.setSize(msg.width, msg.height, false)
+                        break
                 }
             }
         }

@@ -32,6 +32,9 @@ app.ws('/', (ws, req) => {
             case "draw":
                 broadcastConnection(ws, msg)
                 break
+            case "resize":
+                broadcastConnection(ws, msg)
+                break
 
         }
     })
