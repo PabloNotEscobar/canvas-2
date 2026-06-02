@@ -1,4 +1,15 @@
 {
+  "name": "canvaspaint",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "postinstall": "npm --prefix server install && npm --prefix client install",
+    "build": "npm --prefix client run build",
+    "start": "node server/index.js",
+    "deploy": "npm install && npm run build && npm start",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run start"
+  },
   "dependencies": {
     "cors": "^2.8.5"
   }

@@ -1,7 +1,5 @@
 
 import {makeAutoObservable} from "mobx";
-import canvas from "../components/Canvas";
-import {isDataView} from "node:util/types";
 
 class CanvasState {
     canvas!: HTMLCanvasElement;
@@ -11,6 +9,10 @@ class CanvasState {
     socket!: WebSocket;
     sessionId: string = ""
     username = ""
+
+    // размер холста — наблюдаемый, чтобы Canvas перерендерился при изменении
+    width: number = 600
+    height: number = 400
 
 
     constructor() {
@@ -35,6 +37,37 @@ class CanvasState {
 
     setSessionId(id: string) {
         this.sessionId = id
+    }
+
+    // лимиты разные по осям — у юзера экран в landscape, потолок выбран осознанно
+    static MIN_SIZE = 50
+    static MAX_WIDTH = 1820
+    static MAX_HEIGHT = 700
+
+    // Меняет размер холста, СОХРАНЯЯ пиксели рисунка как есть:
+    // при увеличении новая область остаётся пустой (белой через CSS),
+    // при уменьшении — лишнее обрезается. Без масштабирования => без искажений.
+    setSize(width: number, height: number) {
+        const w = Math.max(CanvasState.MIN_SIZE, Math.min(CanvasState.MAX_WIDTH, Math.floor(width)))
+        const h = Math.max(CanvasState.MIN_SIZE, Math.min(CanvasState.MAX_HEIGHT, Math.floor(height)))
+        if (w === this.width && h === this.height) return
+
+        const prevData = this.canvas ? this.canvas.toDataURL() : null
+        this.width = w
+        this.height = h
+
+        // canvas физически меняет размеры через React-проп width/height (это сбрасывает контекст),
+        // поэтому на следующий тик перерисовываем сохранённое — в натуральном размере, в (0,0).
+        if (prevData && this.canvas) {
+            const img = new Image()
+            img.src = prevData
+            img.onload = () => {
+                const ctx = this.canvas.getContext('2d')
+                if (!ctx) return
+                ctx.clearRect(0, 0, this.canvas.width, this.canvas.height)
+                ctx.drawImage(img, 0, 0)
+            }
+        }
     }
 
     pushToUndo = (data: string) => {

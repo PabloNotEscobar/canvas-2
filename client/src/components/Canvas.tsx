@@ -11,7 +11,13 @@ import {Circle} from "../tools/Circle";
 import Line from "../tools/Line";
 import {Button, Modal} from 'react-bootstrap';
 
-
+// В проде фронт и бэк живут на одном origin (Express раздаёт build).
+// В dev React крутится на :3000, а проксирует на :5000 через "proxy" в package.json.
+// Поэтому используем относительные пути и текущий host для WebSocket.
+const wsUrl = () => {
+    const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+    return `${proto}//${window.location.host}/`
+}
 
 const Canvas = observer(() => {
 
@@ -26,8 +32,9 @@ const Canvas = observer(() => {
         if (canvasRef.current) {
             const ctx = canvasRef.current.getContext('2d');
             if (!ctx) return;
-        axios.get(`http://localhost:5000/image?id=${params.id}`)
+        axios.get(`/image?id=${params.id}`)
             .then(response => {
+                if (!response.data || response.data === 'error') return;
                 const img = new Image();
                 img.src = response.data;
                 img.onload = () => {
@@ -42,7 +49,7 @@ const Canvas = observer(() => {
 
     useEffect(() => {
         if (canvasState.username) {
-            const socket = new WebSocket('ws://localhost:5000/')
+            const socket = new WebSocket(wsUrl())
             canvasState.setSocket(socket)
             if (params.id) {
                 canvasState.setSessionId(params.id)
@@ -108,7 +115,7 @@ const Canvas = observer(() => {
         clearTimeout(DEBOUNCE_TIMER)
         DEBOUNCE_TIMER = setTimeout(() => {
             if (canvasRef.current !== null) {
-                axios.post(`http://localhost:5000/image?id=${params.id}`, {img: canvasRef.current.toDataURL()})
+                axios.post(`/image?id=${params.id}`, {img: canvasRef.current.toDataURL()})
                     .then(response => console.log(response))
             }
         }, 5000)
@@ -136,7 +143,13 @@ const Canvas = observer(() => {
                     </Button>
                 </Modal.Footer>
             </Modal>
-            <canvas onMouseUp={() => mouseUpHandler()} onMouseDown={() => mouseDownHandler()} ref={canvasRef} width={600} height={400}/>
+            <canvas
+                onMouseUp={() => mouseUpHandler()}
+                onMouseDown={() => mouseDownHandler()}
+                ref={canvasRef}
+                width={canvasState.width}
+                height={canvasState.height}
+            />
         </div>
     );
 });

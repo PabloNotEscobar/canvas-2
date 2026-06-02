@@ -85,6 +85,29 @@ const Toolbar = observer(() => {
             <button className="toolbar__btn undo" onClick={() => canvasState.undo()}/>
             <button className="toolbar__btn redo" onClick={() => canvasState.redo()}/>
             <button className="toolbar__btn save" onClick={() => download()}/>
+
+            <div className="toolbar__resize">
+                <label htmlFor="canvas-width">Ш</label>
+                <input
+                    id="canvas-width"
+                    type="number"
+                    min={50}
+                    max={1820}
+                    step={10}
+                    value={canvasState.width}
+                    onChange={e => canvasState.setSize(Number(e.target.value), canvasState.height)}
+                />
+                <label htmlFor="canvas-height">В</label>
+                <input
+                    id="canvas-height"
+                    type="number"
+                    min={50}
+                    max={700}
+                    step={10}
+                    value={canvasState.height}
+                    onChange={e => canvasState.setSize(canvasState.width, Number(e.target.value))}
+                />
+            </div>
         </div>
     );
 });

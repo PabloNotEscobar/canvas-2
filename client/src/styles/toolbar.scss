@@ -62,3 +62,25 @@
   border: solid black 2px;
   background-color: #ffebf7;
 }
+
+.toolbar__resize {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 10px;
+
+  label {
+    margin-bottom: 0;
+    font-size: 12px;
+    opacity: 0.7;
+  }
+
+  input {
+    width: 60px;
+    height: 24px;
+    padding: 0 4px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font-size: 12px;
+  }
+}
